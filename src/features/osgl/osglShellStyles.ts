@@ -109,9 +109,9 @@ export const OSGL_SHELL_CSS = `
     container-type: inline-size;
     container-name: osgl-win;
   }
-  .osgl-window-body--expanded div:has(> .sheetgl-container:not(.sheetgl-container--fullscreen)) {
-    height: max(420px, calc(var(--osgl-win-body-h, 680px) - 144px)) !important;
-    min-height: max(420px, calc(var(--osgl-win-body-h, 680px) - 144px)) !important;
+  .osgl-window-body:has([data-osgl-viewport-lock="true"]) {
+    overflow-y: hidden !important;
+    overflow-x: hidden !important;
   }
   @container osgl-win (max-width: 650px) {
     .osgl-theme-studio {

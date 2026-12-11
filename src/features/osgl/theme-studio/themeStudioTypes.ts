@@ -4,6 +4,7 @@ import type {
   BgMode,
   FixedWindowSize,
   IconBgStyle,
+  OSWallpaperGalleryItem,
   QualityMode,
   WindowControlsSide,
   WindowHeaderColorMode,
@@ -142,6 +143,10 @@ export interface OSThemeStudioProps {
   onSwitchToClassic?: () => void;
   onOpenFullThemeStudio?: () => void;
   loginBgUrl?: string;
+  /** Optional host-provided curated wallpaper gallery displayed in OS Theme Studio */
+  wallpaperGallery?: OSWallpaperGalleryItem[];
+  /** Optional label for the curated wallpaper gallery tab (defaults to 'Galeri') */
+  wallpaperGalleryTitle?: string;
   onThemePreviewChange?: () => void;
   onSaveThemeChanges?: () => void;
   onDiscardThemeChanges?: () => void;

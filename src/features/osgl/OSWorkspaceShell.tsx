@@ -14,7 +14,7 @@ import { ThemeStudioDrawer } from '../theme-studio/ThemeStudioDrawer';
 import type { OSWallpaperId } from './osglEngine';
 import { buildSpotlightActions, OSGL_SHELL_CSS } from './osglShellStyles';
 import { TopMenuBar } from './TopMenuBar';
-import type { BgMode, DesktopFolder, OSDesktopWidgetDefinition, OSWorkspaceApp } from './types';
+import type { BgMode, DesktopFolder, OSDesktopWidgetDefinition, OSWallpaperGalleryItem, OSWorkspaceApp } from './types';
 import { useDesktopState } from './useDesktopState';
 import { WidgetCustomizePopover } from './WidgetCustomizePopover';
 import { createDefaultOSGLWidgets } from './widgets';
@@ -38,6 +38,10 @@ export interface OSWorkspaceShellProps {
   locale?: 'tr' | 'en' | 'ru';
   /** Optional project login background URL exposed as a quick background option in OS Theme Studio */
   loginBgUrl?: string;
+  /** Optional host-provided curated wallpaper gallery exposed in OS Theme Studio */
+  wallpaperGallery?: OSWallpaperGalleryItem[];
+  /** Optional tab label for the curated wallpaper gallery (defaults to 'Galeri') */
+  wallpaperGalleryTitle?: string;
   /** Optional external background state synced from host Theme Studio */
   externalBackground?: {
     wallpaper?: OSWallpaperId;
@@ -64,7 +68,7 @@ export const OSWorkspaceShell: React.FC<OSWorkspaceShellProps> = ({
   brandLogo, brandTitle = 'uxiGL', brandSubtitle, onBrandClick, headerRightSlot, topBannerSlot,
   renderWindowContent, onSwitchToClassic, onOpenGlobalThemeStudio,
   enableBuiltInGlobalThemeStudio = true, defaultOpenAppIds, externalOpenRequest, locale = 'tr',
-  loginBgUrl, externalBackground, onExternalBackgroundChange,
+  loginBgUrl, wallpaperGallery, wallpaperGalleryTitle, externalBackground, onExternalBackgroundChange,
 }) => {
   const effectiveWidgets = useMemo<OSDesktopWidgetDefinition[]>(() => {
     const base = widgets ?? (includeDefaultWidgets ? createDefaultOSGLWidgets({ storageScopeKey }) : []);
@@ -91,7 +95,7 @@ export const OSWorkspaceShell: React.FC<OSWorkspaceShellProps> = ({
   }, [renderWindowContent, apps]);
 
   const os = useDesktopState({
-    apps, dockAppIds, defaultFolders, widgets: effectiveWidgets, scopeKey: storageScopeKey, initialWallpaper, defaultOpenAppIds,
+    apps, dockAppIds, defaultFolders, widgets: effectiveWidgets, scopeKey: storageScopeKey, initialWallpaper, defaultOpenAppIds, wallpaperGallery,
   });
   const [spotlightOpen, setSpotlightOpen] = useState(false);
   const [customizingWidget, setCustomizingWidget] = useState<{ id: string; x: number; y: number } | null>(null);
@@ -230,6 +234,8 @@ export const OSWorkspaceShell: React.FC<OSWorkspaceShellProps> = ({
       onCreateFolder={() => os.createFolder()} onOpenDockCustomizer={() => os.setDockCustomizerOpen(true)} onResetDock={os.resetDockToDefault}
       onSwitchToClassic={onSwitchToClassic} onOpenFullThemeStudio={handleOpenGlobalThemeStudio}
       loginBgUrl={loginBgUrl}
+      wallpaperGallery={wallpaperGallery}
+      wallpaperGalleryTitle={wallpaperGalleryTitle}
       onThemePreviewChange={os.onThemePreviewChange}
       onSaveThemeChanges={os.onSaveThemeChanges}
       onDiscardThemeChanges={os.onDiscardThemeChanges}

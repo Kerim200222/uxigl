@@ -4,6 +4,7 @@ import { reconcileIconSlotsWithNewApps } from './stateMigration';
 import {
   CURRENT_ICON_ORDER_VERSION,
   type BgMode,
+  type OSWallpaperGalleryItem,
   type OSWorkspaceApp,
   type PersistedOSGLState,
   type QualityMode,
@@ -43,6 +44,7 @@ export function computeDesktopAppearance({
   isDark,
   glassIntensity,
   qualityMode,
+  wallpaperGallery,
 }: {
   wallpaper: OSWallpaperId;
   bgMode: BgMode;
@@ -55,9 +57,14 @@ export function computeDesktopAppearance({
   isDark: boolean;
   glassIntensity: number;
   qualityMode: QualityMode;
+  wallpaperGallery?: OSWallpaperGalleryItem[];
 }) {
   const wp = OS_WALLPAPERS[wallpaper] ?? OS_WALLPAPERS['dijios-oxford'];
   const activeImageSrc = uploadedBgDataUrl || customBgUrl.trim();
+  const matchedGalleryItem =
+    bgMode === 'image' && !uploadedBgDataUrl && activeImageSrc && wallpaperGallery?.length
+      ? wallpaperGallery.find((item) => item.url.trim() === activeImageSrc)
+      : undefined;
   const effectiveIsLightBg =
     bgMode === 'solid'
       ? isLightHex(solidBgColor)
@@ -65,7 +72,9 @@ export function computeDesktopAppearance({
         ? isLightHex(bgGradColor1) && isLightHex(bgGradColor2)
         : bgMode === 'aurora'
           ? wp.isLight && !isDark
-          : false;
+          : bgMode === 'image' && matchedGalleryItem?.isLight !== undefined
+            ? matchedGalleryItem.isLight
+            : false;
 
   const desktopBackground =
     bgMode === 'solid'

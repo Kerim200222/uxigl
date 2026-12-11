@@ -20,6 +20,7 @@ import {
   type FixedWindowSize,
   type IconBgStyle,
   type OSDesktopWidgetDefinition,
+  type OSWallpaperGalleryItem,
   type OSWorkspaceApp,
   type QualityMode,
   type WidgetPosition,
@@ -81,6 +82,7 @@ export function useDesktopState({
   scopeKey,
   initialWallpaper = 'dijios-oxford',
   defaultOpenAppIds,
+  wallpaperGallery,
 }: {
   apps: OSWorkspaceApp[];
   dockAppIds?: string[];
@@ -89,6 +91,7 @@ export function useDesktopState({
   scopeKey?: string;
   initialWallpaper?: OSWallpaperId;
   defaultOpenAppIds?: string[];
+  wallpaperGallery?: OSWallpaperGalleryItem[];
 }) {
   const theme = useTheme();
   const isDark = theme.resolvedMode === 'dark';
@@ -389,6 +392,7 @@ export function useDesktopState({
   const appearance = computeDesktopAppearance({
     wallpaper, bgMode, solidBgColor, bgGradColor1, bgGradColor2, customBgUrl,
     uploadedBgDataUrl, useWebGLAurora, isDark, glassIntensity: theme.preferences.glassIntensity, qualityMode,
+    wallpaperGallery,
   });
 
   const resetWidgetPositions = () => {

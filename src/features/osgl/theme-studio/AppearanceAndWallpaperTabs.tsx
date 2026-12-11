@@ -1,4 +1,4 @@
-import { useRef, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { Button, GoogleIcon, Input, Slider } from '../../../components/primitives';
 import type { ThemeMode } from '../../../core/contracts/ThemeContract';
 import { WorkspaceShellGallery } from '../../theme-studio/WorkspaceShellGallery';
@@ -150,6 +150,8 @@ export function WallpaperTab({
   uploadedBgDataUrl,
   setUploadedBgDataUrl,
   loginBgUrl,
+  wallpaperGallery,
+  wallpaperGalleryTitle,
 }: Pick<
   OSThemeStudioProps,
   | 'wallpaper'
@@ -167,15 +169,32 @@ export function WallpaperTab({
   | 'uploadedBgDataUrl'
   | 'setUploadedBgDataUrl'
   | 'loginBgUrl'
+  | 'wallpaperGallery'
+  | 'wallpaperGalleryTitle'
 >) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const galleryItems = wallpaperGallery ?? [];
+  const hasGallery = galleryItems.length > 0;
   const normalizedLoginBg = (loginBgUrl || '').trim();
   const isLoginBgActive =
     Boolean(normalizedLoginBg) &&
     bgMode === 'image' &&
     !uploadedBgDataUrl &&
     customBgUrl.trim() === normalizedLoginBg;
+  const activeGalleryItem =
+    hasGallery && bgMode === 'image' && !uploadedBgDataUrl
+      ? galleryItems.find((item) => item.url.trim() === customBgUrl.trim())
+      : undefined;
+  const [galleryTabActive, setGalleryTabActive] = useState<boolean>(() => Boolean(activeGalleryItem));
   const activeImageSrc = uploadedBgDataUrl || customBgUrl.trim();
+
+  useEffect(() => {
+    if (bgMode !== 'image') {
+      setGalleryTabActive(false);
+    } else if (activeGalleryItem) {
+      setGalleryTabActive(true);
+    }
+  }, [bgMode, activeGalleryItem]);
 
   const handleImageUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -206,12 +225,32 @@ export function WallpaperTab({
           ).map((m) => (
             <StudioChoicePill
               key={m.id}
-              active={bgMode === m.id}
-              onClick={() => setBgMode(m.id)}
+              active={bgMode === m.id && !(m.id === 'image' && galleryTabActive)}
+              onClick={() => {
+                setGalleryTabActive(false);
+                setBgMode(m.id);
+              }}
             >
               {m.label}
             </StudioChoicePill>
           ))}
+          {hasGallery && (
+            <StudioChoicePill
+              active={galleryTabActive}
+              onClick={() => {
+                setGalleryTabActive(true);
+                if (!activeGalleryItem && galleryItems[0]) {
+                  setUploadedBgDataUrl('');
+                  setCustomBgUrl(galleryItems[0].url);
+                  setBgMode('image');
+                } else {
+                  setBgMode('image');
+                }
+              }}
+            >
+              {wallpaperGalleryTitle || 'Galeri'}
+            </StudioChoicePill>
+          )}
         </div>
       </div>
 
@@ -331,7 +370,122 @@ export function WallpaperTab({
         </label>
       )}
 
-      {bgMode === 'image' && (
+      {bgMode === 'image' && galleryTabActive && hasGallery && (
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(176px, 1fr))',
+            gap: 12,
+          }}
+        >
+          {galleryItems.map((item) => {
+            const active =
+              !uploadedBgDataUrl && customBgUrl.trim() === item.url.trim();
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setUploadedBgDataUrl('');
+                  setCustomBgUrl(item.url);
+                  setBgMode('image');
+                }}
+                style={{
+                  padding: 7,
+                  borderRadius: 13,
+                  border: active
+                    ? '2px solid var(--uxu-primary)'
+                    : '1px solid var(--uxu-border-subtle)',
+                  background: 'var(--uxu-bg-elevated)',
+                  color: 'var(--uxu-text-primary)',
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 6,
+                  boxShadow: active
+                    ? '0 6px 18px rgba(0, 0, 0, 0.12)'
+                    : 'none',
+                  transition: 'border-color 150ms ease, transform 150ms ease',
+                }}
+              >
+                <div
+                  style={{
+                    position: 'relative',
+                    width: '100%',
+                    aspectRatio: '16 / 9',
+                    borderRadius: 9,
+                    overflow: 'hidden',
+                    background: `url("${item.url}") center / cover no-repeat`,
+                    border: '1px solid var(--uxu-border-subtle)',
+                  }}
+                >
+                  {item.badge && (
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: 6,
+                        left: 6,
+                        padding: '2px 7px',
+                        borderRadius: 999,
+                        fontSize: 10,
+                        fontWeight: 700,
+                        letterSpacing: '0.02em',
+                        background: item.isLight
+                          ? 'rgba(255, 255, 255, 0.86)'
+                          : 'rgba(15, 23, 42, 0.72)',
+                        color: item.isLight ? '#0f172a' : '#f8fafc',
+                        backdropFilter: 'blur(6px)',
+                      }}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        position: 'absolute',
+                        top: 6,
+                        right: 6,
+                        width: 20,
+                        height: 20,
+                        borderRadius: '50%',
+                        background: 'var(--uxu-primary)',
+                        color: 'var(--uxu-on-primary, #ffffff)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <GoogleIcon name="check" size={13} />
+                    </span>
+                  )}
+                </div>
+                <div style={{ padding: '0 2px' }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.25 }}>
+                    {item.name}
+                  </div>
+                  {item.description && (
+                    <div
+                      style={{
+                        fontSize: 10.5,
+                        color: 'var(--uxu-text-muted)',
+                        lineHeight: 1.35,
+                        marginTop: 2,
+                      }}
+                    >
+                      {item.description}
+                    </div>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {bgMode === 'image' && !galleryTabActive && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <input

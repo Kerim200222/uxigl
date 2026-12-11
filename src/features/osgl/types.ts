@@ -11,6 +11,15 @@ export type { WidgetCustomField, WidgetSizePreset, WidgetUserPrefs };
 export type IconBgStyle = 'vivid' | 'gradient' | 'soft' | 'glass' | 'sun' | 'mono';
 export type BgMode = 'aurora' | 'gradient' | 'solid' | 'image';
 export type QualityMode = 'quality' | 'performance';
+
+export interface OSWallpaperGalleryItem {
+  id: string;
+  name: string;
+  url: string;
+  description?: string;
+  badge?: string;
+  isLight?: boolean;
+}
 export type WindowArrangeMode = 'cascade' | 'grid' | 'side-by-side' | 'quadrants';
 export type WindowControlsSide = 'right' | 'left';
 export type WindowOpenMode = 'maximized' | 'optimum' | 'remember' | 'fixed';

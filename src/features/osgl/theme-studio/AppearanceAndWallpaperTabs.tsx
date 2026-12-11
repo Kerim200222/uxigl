@@ -215,6 +215,23 @@ export function WallpaperTab({
       <div>
         <StudioFieldLabel>Arka Plan Türü</StudioFieldLabel>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {hasGallery && (
+            <StudioChoicePill
+              active={galleryTabActive}
+              onClick={() => {
+                setGalleryTabActive(true);
+                if (!activeGalleryItem && galleryItems[0]) {
+                  setUploadedBgDataUrl('');
+                  setCustomBgUrl(galleryItems[0].url);
+                  setBgMode('image');
+                } else {
+                  setBgMode('image');
+                }
+              }}
+            >
+              {wallpaperGalleryTitle || 'Galeri'}
+            </StudioChoicePill>
+          )}
           {(
             [
               { id: 'aurora', label: 'Aurora (WebGL)' },
@@ -234,23 +251,6 @@ export function WallpaperTab({
               {m.label}
             </StudioChoicePill>
           ))}
-          {hasGallery && (
-            <StudioChoicePill
-              active={galleryTabActive}
-              onClick={() => {
-                setGalleryTabActive(true);
-                if (!activeGalleryItem && galleryItems[0]) {
-                  setUploadedBgDataUrl('');
-                  setCustomBgUrl(galleryItems[0].url);
-                  setBgMode('image');
-                } else {
-                  setBgMode('image');
-                }
-              }}
-            >
-              {wallpaperGalleryTitle || 'Galeri'}
-            </StudioChoicePill>
-          )}
         </div>
       </div>
 

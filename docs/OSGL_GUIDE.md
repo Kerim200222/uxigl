@@ -129,6 +129,8 @@ export function App() {
 | `widgets` | `OSDesktopWidgetDefinition[]` | `[]` | **TR:** 20px ızgaraya oturan masaüstü widget tanımları.<br>**EN:** Desktop widget definitions snapping to a 20px grid. |
 | `storageScopeKey` | `string` | `'default'` | **TR:** `localStorage` kalıcılık kapsam anahtarı (`uxu.osgl.state.v4.<scope>`).<br>**EN:** Scoped persistence key (`uxu.osgl.state.v4.<scope>`). |
 | `initialWallpaper` | `OSWallpaperId` | `'dijios-oxford'` | **TR:** Başlangıç WebGL duvar kağıdı.<br>**EN:** Initial WebGL Aurora shader wallpaper. |
+| `wallpaperGallery` | `OSWallpaperGalleryItem[]` | `undefined` | **TR:** Host uygulamaya özel küratörlü duvar kağıdı galerisi (`id`, `name`, `url`, `description?`, `badge?`, `isLight?`). `uxiGL` çekirdeği marka-bağımsız kalır; proje duvar kağıtları bu prop ile enjekte edilir.<br>**EN:** Host-provided curated wallpaper gallery injected into OS Theme Studio while keeping `uxiGL` brand-agnostic. |
+| `wallpaperGalleryTitle` | `string` | `'Galeri'` | **TR:** OS Tema Stüdyosu → Duvar Kağıdı sekmesinde özel galeri sekmesinin etiket adı.<br>**EN:** Tab label for the curated wallpaper gallery inside OS Theme Studio. |
 | `brandLogo` / `brandTitle` / `brandSubtitle` | `ReactNode / string / string` | `'uxiGL'` | **TR:** Üst Menü Çubuğu sol marka alanı.<br>**EN:** Top Menu Bar left brand slot. |
 | `headerRightSlot` / `topBannerSlot` | `ReactNode` | `undefined` | **TR:** Üst sağ tepsi önü ve üst çubuk altı özel alanlar.<br>**EN:** Custom slots before the top-right tray or below the Top Menu Bar. |
 | `onSwitchToClassic` | `() => void` | `undefined` | **TR:** Klasik arayüz düzenine dönüş geri çağrısı.<br>**EN:** Callback to switch back to classic shell layout. |
@@ -177,7 +179,8 @@ export function App() {
 
 ### 5.5 WebGL Duvar Kağıtları & OS Tema Stüdyosu (`os-theme-studio`)
 - **7 WebGL Sahnesi (`OSWallpaperId`):** `dijios-oxford`, `sequoia`, `sonoma`, `ventura`, `monterey`, `bigsur`, `midnight`.
-- **4 Arka Plan Modu (`BgMode`):** `aurora`, `gradient`, `solid`, `image` (URL veya dosya yükleme).
+- **4 Arka Plan Modu (`BgMode`):** `aurora`, `gradient`, `solid`, `image` (URL, dosya yükleme veya host `wallpaperGallery` koleksiyonu).
+- **Host Özel Galeri (`wallpaperGallery`):** `OSWallpaperGalleryItem[]` listesi verildiğinde Tema Stüdyosu → Duvar Kağıdı bölümünde `Özel Görsel` yanında otomatik olarak galeri sekmesi açılır; `isLight: true` olan duvar kağıtlarında masaüstü metin kontrastı otomatik olarak koyu renge uyarlanır.
 - **6 Simge Stili (`IconBgStyle`):** `vivid`, `gradient`, `soft`, `glass`, `sun`, `mono` + `44–84px` boyut ayarı.
 - **Otomatik `os-theme-studio` Penceresi:** Görünüm, Duvar Kağıdı, Masaüstü & Dock, Simgeler, Yazı Tipi, Performans & Sıfırla sekmeleri.
 
